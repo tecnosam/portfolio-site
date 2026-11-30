@@ -1,266 +1,234 @@
+// Single source of truth for every fact on the site, the resume PDF and the AI tools.
+// Do not add a fact, number, title, client, date or outcome here that Samuel has not confirmed.
+// Where anything here disagrees with src/content/knowledge/google-swe-resume.ts, the resume wins.
+// Copy rules: no em or en dashes, outcome first, metric wording must come from `metrics`.
+
+export const siteUrl = "https://samuelabolo.dev";
+
+// Set NEXT_PUBLIC_BOOKING_URL to a Google Calendar appointment page or a Cal.com link.
+// Until it is set, the booking CTA opens a pre-filled email instead of a broken link.
+const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL || "";
+
 export const profile = {
   name: "Samuel Abolo",
-  title: "Senior Software Engineer",
-  subtitle: "Machine Learning · AI Systems · Backend Engineering · MLOps",
-  tagline: "I build systems that ship under real production load. From training ML models and designing distributed backends to deploying AI infrastructure that scales without drama.",
-  bio: "Senior Software Engineer with 5+ years across machine learning, AI systems, backend engineering, and MLOps. I've trained production ML models, migrated ML pipelines to achieve 360× speedups, reduced AI inference latency by 90%, and cut deployment time from 2 weeks to 30 minutes. I work best at the intersection of correctness and scale.",
+  title: "AI Platform Engineer",
+  role: "Senior Software Engineer, Agentic AI Platform",
+  headline: "I turn AI strategy into production AI platforms.",
+  subline:
+    "Senior AI Platform Engineer. Built Boostr's agent platform from zero on Google Cloud. Previously cut AI latency 90% at Tripadvisor.",
+  description:
+    "I build production AI agent platforms on Google Cloud. Built Boostr's agent platform from zero; cut AI latency 90% at Tripadvisor.",
   location: "Lagos, Nigeria",
-  openTo: "Open to Relocation",
+  workingFrom: "Nairobi, Kenya",
+  locationLine: "Lagos / Nairobi · Remote · Open to relocation",
+  openTo: "Open to relocation",
+  availability: "Open to senior and staff roles and select advisory work",
+  responseTime: "I usually reply within 48 hours.",
   email: "ikabolo59@gmail.com",
+  // Private: only used by the admin application wizard, never rendered publicly.
   phone: "+234 706 379 6022",
   socials: {
-    linkedin: "https://www.linkedin.com/in/samuel-abolo-24431a176/",
+    linkedin: "https://linkedin.com/in/samuel-abolo-24431a176",
     github: "https://github.com/tecnosam",
     twitter: "https://twitter.com/samuel_abolo",
   },
-  resumeUrl: "/Samuel_Abolo_CV.pdf",
+  resumeUrl: "/samuel-abolo-resume.pdf",
+  bookingUrl: BOOKING_URL,
+  bookingConfigured: BOOKING_URL.length > 0,
+  bookingHref:
+    BOOKING_URL ||
+    "mailto:ikabolo59@gmail.com?subject=" + encodeURIComponent("Booking a 30 min call"),
 };
 
-export const skills = [
-  {
-    category: "Machine Learning",
-    icon: "🧪",
-    items: ["TensorFlow", "PyTorch", "scikit-learn", "Feature Engineering", "Model Training & Evaluation", "Computer Vision", "NLP", "Transfer Learning", "Pricing Models", "Predictive Analytics", "A/B Testing", "ETL Pipelines"],
-  },
-  {
-    category: "AI & LLM Systems",
-    icon: "🤖",
-    items: ["GPT-4o", "Gemini", "LLaMA", "RAG Pipelines", "pgvector", "FAISS", "Semantic Search", "Prompt Engineering", "Google ADK", "LangChain", "LangGraph", "Multi-agent Orchestration", "Structured Outputs"],
-  },
-  {
-    category: "Backend Engineering",
-    icon: "⚙️",
-    items: ["Python", "Go", "FastAPI", "AsyncIO", "Pydantic", "Node.js", "Django", "DRF", "REST", "gRPC", "WebSockets", "Kafka", "Redis", "MQTT", "PostgreSQL"],
-  },
-  {
-    category: "MLOps & Model Serving",
-    icon: "🚀",
-    items: ["Kubernetes", "Docker", "Ray Serve", "Seldon", "Anyscale", "Snowflake", "Terraform", "GitHub Actions", "CI/CD Automation", "Model Versioning", "Deployment Pipelines", "Load Testing"],
-  },
-  {
-    category: "Distributed Systems",
-    icon: "🔗",
-    items: ["Event-driven Architecture", "Microservices", "High-throughput Pipelines", "Real-time Telemetry", "Stream Processing", "Anomaly Detection", "Predictive Maintenance", "Financial Reconciliation"],
-  },
-  {
-    category: "Cloud & Observability",
-    icon: "☁️",
-    items: ["GCP", "Vertex AI", "Cloud Run", "AWS", "EKS", "Prometheus", "Grafana", "Loki", "CloudWatch", "Cost Monitoring", "Distributed Tracing"],
-  },
-];
+// The two approved years claims. Never state a different total anywhere.
+export const yearsClaims = {
+  software: "Shipping software since 2018",
+  ml: "5+ years building ML and AI systems",
+};
 
-export const experience = [
+// Approved metric wording. Reuse these strings; do not rephrase.
+export const metrics = {
+  latency: { lead: "90%", rest: "lower inference latency", company: "Tripadvisor" },
+  deploy: { lead: "2 weeks to under 30 minutes", rest: "to deploy", company: "Tripadvisor" },
+  pipeline: { lead: "hours to under 40 seconds", rest: "for pipeline queries", company: "Tripadvisor" },
+  vehicles: { lead: "10,000+", rest: "vehicles tracked in real time", company: "NovaTrack" },
+} as const;
+
+export const metricText = (m: { lead: string; rest: string }) => `${m.lead} ${m.rest}`;
+
+export type Role = {
+  company: string;
+  employer?: string;
+  client?: string;
+  clientLocation?: string;
+  role: string;
+  period: string;
+  start: string;
+  location: string;
+  contract?: boolean;
+  current: boolean;
+  highlights: string[];
+};
+
+export const experience: Role[] = [
   {
-    company: "Boostr (via Zazmic Inc)",
+    company: "Boostr",
+    employer: "Zazmic Inc",
+    client: "Boostr",
+    clientLocation: "New York",
     role: "Senior Software Engineer, Agentic AI Platform",
-    period: "Nov 2025 – Present",
-    location: "New York, USA (Remote)",
-    highlights: [
-      "Architecting multi-agent orchestration pipelines (Google ADK, Vertex AI, Gemini) for automated AdOps decision-making on GCP",
-      "Built answer routing logic with tool-calling, structured outputs, and confidence thresholds",
-      "Designed production RAG system using pgvector for semantic retrieval across large customer artifact stores",
-      "Implemented end-to-end observability and cost-aware deployment patterns on Kubernetes",
-    ],
+    period: "Nov 2025 to Present",
+    start: "2025-11",
+    location: "Remote",
     current: true,
+    highlights: [
+      "Helped establish Boostr's AI agent platform from zero, building 2 of its 4 production agents (Trafficking, Media Buying) and the patterns the other 2 reused, on GCP with Vertex AI, Gemini and Google ADK.",
+      "Shipped the media-buying decisioning agent in time for a CES 2026 demo, about 2 months after joining, with multi-agent pipelines on Vertex AI and Gemini, tool calling and pgvector RAG. First production feature shipped within week one.",
+      "Main engineer on the Trafficking Agent: automates ad trafficking from an email request to live AdsWizz and Google Ad Manager changes. Gemini plans the changes and validated code executes them.",
+      "Wrote the event-driven architecture design doc for the chief architect, then built it on Cloud Functions and Pub/Sub with retries and dead-letter queues.",
+      "Designed and shipped multi-tenancy so the agent could be sold to multiple clients, with full isolation of each client's credentials and config (Secret Manager, versioned config). Led the technical and security review of that design.",
+      "Leading the migration of the revision path to a Google ADK workflow graph with a read-only, validated LLM planner, removing LLM-invented values from production writes, verified by zero-regression parity tests on live ad accounts.",
+      "Interviews candidates for a Senior Backend / Platform Engineer role and mentors a junior engineer on the project.",
+    ],
   },
   {
-    company: "TripAdvisor (via Zazmic Inc)",
-    role: "Software Engineer II, AI Platforms",
-    period: "Oct 2024 – Nov 2025",
-    location: "USA (Remote)",
-    highlights: [
-      "Reduced AI service deployment time from 2 weeks to under 30 minutes (99.5% reduction)",
-      "Migrated ML pipelines from Spark on EKS to Snowflake + Ray, cutting query runtime from 4 hours to 40 seconds (360x improvement)",
-      "Reduced AI inference latency by 90%, cutting median execution time from 15 minutes to 62 seconds",
-      "Built agent evaluation tooling and load-testing framework to stress-test AI microservices",
-    ],
+    company: "Tripadvisor",
+    employer: "Zazmic Inc",
+    client: "Tripadvisor",
+    clientLocation: "Needham, MA",
+    role: "Software Engineer II, AI Platforms Engineering",
+    period: "Oct 2024 to Nov 2025",
+    start: "2024-10",
+    location: "Remote",
     current: false,
+    highlights: [
+      "90% lower inference latency (median 15 minutes to about 62 seconds) by refactoring a generative AI OCR service on FastAPI and EKS.",
+      "2 weeks to under 30 minutes to deploy an ML service (99.5% less time) with an internal CI/CD and infrastructure automation platform (GitHub Actions, Terraform).",
+      "Hours to under 40 seconds for pipeline queries by migrating ML pipelines and the offline feature store from Spark on EKS (Kubeflow) to Snowflake and Ray on Anyscale.",
+      "Architected a Ray Serve model-serving platform shared across business verticals, with Prometheus, Grafana and Loki observability.",
+    ],
   },
   {
     company: "NovaTrack",
-    role: "Software Engineer, Real-time Systems (Contract)",
-    period: "Sep 2025 – Nov 2025",
-    location: "Lagos, Nigeria",
-    highlights: [
-      "Architected a high-throughput vehicle telematics platform in Go for 10,000+ vehicles",
-      "Built real-time behavioral anomaly detection flagging geofence violations and reckless driving",
-      "Designed event-driven ingestion pipelines using MQTT and WebSockets",
-      "Built distributed microservices with gRPC for low-latency inter-service communication",
-    ],
+    role: "Software Engineer, Real-time Systems",
+    period: "Sep 2025 to Nov 2025",
+    start: "2025-09",
+    location: "",
+    contract: true,
     current: false,
+    highlights: [
+      "10,000+ vehicles tracked in real time, with streaming anomaly and maintenance-risk detection, on a Go telemetry platform (MQTT, Server-Sent Events, PostgreSQL, Redis).",
+    ],
   },
   {
     company: "Credrails",
-    role: "Software Engineer, Reconciliation & Finance",
-    period: "Apr 2024 – Sep 2024",
-    location: "Nairobi, Kenya (Remote)",
-    highlights: [
-      "Built LLM-powered transaction intelligence system detecting discrepancies across accounts",
-      "Engineered the full classification pipeline end-to-end: LLM inference, structured output parsing, regex generation",
-      "Built client onboarding platform backend cutting onboarding time by 70%",
-    ],
+    role: "Software Engineer",
+    period: "Apr 2024 to Sep 2024",
+    start: "2024-04",
+    location: "Nairobi, Kenya",
     current: false,
+    highlights: [
+      "Cut client onboarding time by about 70% by building the backend of a client onboarding platform in Django and DRF.",
+      "Shipped an LLM-powered feature that extracts transaction references, improving ledger consistency and reconciliation accuracy.",
+    ],
   },
   {
     company: "Quibble",
-    role: "Senior Software Engineer, ML Engineering",
-    period: "Nov 2022 – Aug 2023",
-    location: "Puerto Rico (Remote)",
-    highlights: [
-      "Built TensorFlow-based pricing recommendation system forecasting optimal nightly rates across a 365-day horizon",
-      "Developed computer vision pipeline for room-type classification using transfer learning",
-      "Designed and owned ETL pipelines for large-scale property data ingestion and feature engineering",
-    ],
+    role: "ML Engineer",
+    period: "Nov 2022 to Aug 2023",
+    start: "2022-11",
+    location: "",
+    contract: true,
     current: false,
+    highlights: [
+      "Improved dataset reliability by 40% by designing ETL pipelines for property data, feeding an ML price recommendation system that forecasts nightly rates over a 365-day horizon.",
+    ],
+  },
+];
+
+export const earlierWork = {
+  title: "Earlier, 2018 to 2024",
+  items: [
+    { year: "2018", text: "Freelance Python development" },
+    { year: "", text: "Andela: contract backend and ML engineering" },
+    { year: "2019", text: "ML apprenticeship at Sidmach Technologies: exam performance model on Azure" },
+    { year: "2023", text: "Backend at Prunedge: notifications, auth and wallet APIs" },
+    { year: "2024", text: "Backend at VG Platform: health-tech on Azure" },
+    { year: "2024", text: "AI engineer at ExcelMind: RAG explanation system" },
+  ],
+};
+
+export const ventures = [
+  {
+    name: "Bookclinic",
+    role: "Cofounder and CTO",
+    period: "Dec 2025 to Present",
+    description:
+      "Appointment and booking platform for healthcare providers in Nigeria. Owns architecture and product decisions; built the backend, provider tooling and patient booking flows.",
+  },
+  {
+    name: "Remllo",
+    role: "Founding Engineer",
+    period: "Jul 2025 to Present",
+    description: "Real-time transaction monitoring and fraud detection infrastructure for African fintech.",
   },
 ];
 
 export const projects = [
   {
-    name: "Agentic RAG System (ExcelMind)",
-    description: "End-to-end retrieval pipeline using NLP models, vector search, and structured output generation for contextual exam explanation at scale.",
-    tags: ["RAG", "NLP", "Vector Search", "Python"],
-    link: null,
+    name: "Tailwise",
+    description:
+      "Scores LLM agent traces and flags likely wrong final answers, so teams review the right traces instead of random samples. Forwards kept traces to Phoenix, Langfuse or any OTLP backend. Benchmarked on recall and AUROC.",
+    tags: ["Go", "OpenTelemetry", "NATS"],
+    badge: null as string | null,
+    href: "https://github.com/tecnosam/tailwise",
+    demoHref: "https://tailwise.samuelabolo.dev" as string | null,
   },
   {
-    name: "Zero-to-One AI Deployment Automation",
-    description: "Internal CLI tool automating full lifecycle of deploying AI inference services on EKS and AWS. Auto-generates Terraform and Helm charts, cutting deployment time from 2 weeks to 30 minutes.",
-    tags: ["Terraform", "Kubernetes", "AWS", "CI/CD", "Go"],
-    link: null,
+    name: "pydongo",
+    description: "Pydantic-based ORM for MongoDB with typed models and schema validation, published on PyPI.",
+    tags: ["Python", "MongoDB"],
+    badge: "33 GitHub stars",
+    href: "https://github.com/tecnosam/pydongo",
+    demoHref: null,
   },
   {
-    name: "Real-time Fleet Intelligence Platform",
-    description: "High-throughput vehicle telematics platform in Go with live behavioral anomaly detection, MQTT event ingestion, and predictive maintenance scoring.",
-    tags: ["Go", "MQTT", "WebSockets", "PostgreSQL", "Redis", "gRPC"],
-    link: null,
+    name: "Paperkite",
+    description:
+      "A browser with a chat room for every webpage and AI agent support over MCP, with a self-hosted Go backend.",
+    tags: ["Electron", "TypeScript", "Go", "MCP"],
+    badge: null,
+    href: "https://github.com/tecnosam/paperkite",
+    demoHref: "https://paperkite.samuelabolo.dev",
   },
-  {
-    name: "Bookclinic",
-    description: "Appointment and booking platform for healthcare providers and clinics. Leading technical architecture, backend infrastructure, and patient booking flows.",
-    tags: ["Founding Engineer", "Healthcare", "Backend", "Python"],
-    link: null,
-  },
+];
+
+export const leadership = [
+  { title: "Design docs and architecture reviews", text: "Wrote the event-driven architecture design doc for Boostr's chief architect, then built it." },
+  { title: "Security review", text: "Led the technical and security review of the multi-tenancy design for Boostr's agent." },
+  { title: "Hiring", text: "Interviews candidates for a Senior Backend / Platform Engineer role." },
+  { title: "Mentoring", text: "Mentors a junior engineer on the Boostr project." },
+  { title: "CTO, Bookclinic", text: "Cofounder. Owns architecture and product decisions." },
+  { title: "Founding engineer, Remllo", text: "Real-time transaction monitoring and fraud detection for African fintech." },
+];
+
+export const skills = [
+  { category: "AI agents and LLMs", icon: "", items: ["Large language models", "Generative AI", "AI agents", "Google ADK", "Vertex AI", "Gemini", "Tool calling", "RAG with pgvector", "Validated LLM planners"] },
+  { category: "ML infrastructure", icon: "", items: ["Ray", "Ray Serve", "Anyscale", "Model inference", "Kubeflow", "Spark", "TensorFlow", "Offline feature stores", "CI/CD for ML"] },
+  { category: "Backend and distributed systems", icon: "", items: ["Python", "Go", "SQL", "FastAPI", "Django REST Framework", "Server-Sent Events", "Event-driven design", "Multi-tenancy"] },
+  { category: "Cloud (GCP first)", icon: "", items: ["GCP (Cloud Functions, Pub/Sub, Secret Manager, Cloud Storage, Vertex AI)", "AWS (EKS)", "Kubernetes", "Docker", "Terraform", "GitHub Actions"] },
+  { category: "Data and messaging", icon: "", items: ["PostgreSQL", "pgvector", "Snowflake", "Redis", "Apache Kafka", "MongoDB", "Pub/Sub", "MQTT", "NATS"] },
+  { category: "Observability", icon: "", items: ["OpenTelemetry", "Prometheus", "Grafana", "Loki", "Phoenix", "Langfuse"] },
 ];
 
 export const education = [
-  {
-    institution: "Babcock University",
-    degree: "B.Sc. Software Engineering",
-    period: "2021 – 2024",
-    thesis: "ML-Based Predictive Model for Colorectal Cancer Patient Survival",
-  },
-  {
-    institution: "Yeshua High School",
-    degree: "High School Diploma, Science",
-    period: "2014 – 2020",
-    achievement: "Valedictorian 2020",
-  },
+  { institution: "Babcock University", degree: "B.Sc. Software Engineering", period: "2024" },
 ];
 
 export const certifications = [
-  "Deep Learning Specialization (DeepLearning.AI)",
-  "Applied Concurrency in Go",
-  "DeepLearning.AI TensorFlow Developer Specialization",
-  "TensorFlow Developer Certificate (Google)",
-  "Google ML Bootcamp 2022 – Selected among top Sub-Saharan African candidates",
-  "Cyber Resilience – LRN Legal Compliance and Ethics Center",
+  "Google Machine Learning Bootcamp, Sub-Saharan Africa, 2022",
+  "TensorFlow Developer Certificate, Google",
+  "Deep Learning Specialization, DeepLearning.AI",
 ];
 
-export const resumeContext = `
-Samuel Abolo is a Senior Software Engineer with 5+ years of experience across machine learning, AI systems, backend engineering, and MLOps. He is highly versatile - equally strong at training ML models, building distributed backends, designing ML infrastructure, and shipping production AI systems.
-
-CURRENT ROLE: Senior Software Engineer, Agentic AI Platform at Boostr (via Zazmic Inc), New York, USA (Remote) - Nov 2025 to Present
-- Architecting multi-agent orchestration pipelines (Google ADK, Vertex AI, Gemini) for automated AdOps decision-making on GCP
-- Built answer routing logic with tool-calling, structured outputs, and confidence thresholds
-- Designed production RAG system using pgvector for semantic retrieval
-- Implemented end-to-end observability and cost-aware deployment on Kubernetes
-
-PREVIOUS ROLES:
-1. TripAdvisor (via Zazmic Inc) - Software Engineer II, AI Platforms (Oct 2024 – Nov 2025)
-   - 99.5% reduction in AI service deployment time (2 weeks → 30 minutes)
-   - 360x query runtime improvement (4 hours → 40 seconds) via Snowflake + Ray migration
-   - 90% reduction in AI inference latency (15 min → 62 seconds)
-   - Built agent evals and load-testing framework
-
-2. NovaTrack - Software Engineer, Real-time Systems (Sep 2025 – Nov 2025, Contract)
-   - High-throughput vehicle telematics platform in Go (10,000+ vehicles)
-   - Real-time behavioral anomaly detection
-   - MQTT/WebSocket event-driven ingestion
-
-3. Credrails - Software Engineer, Reconciliation & Finance (Apr 2024 – Sep 2024)
-   - LLM-powered transaction intelligence system
-   - 70% reduction in client onboarding time
-
-4. Quibble - Senior Software Engineer, ML Engineering (Nov 2022 – Aug 2023)
-   - Built TensorFlow-based pricing recommendation system forecasting optimal nightly rates across a 365-day horizon for short-term rental properties
-   - Developed computer vision pipeline for room-type classification and interior attractiveness scoring using transfer learning on ImageNet architectures
-   - Designed ETL pipelines for large-scale property data ingestion, cleaning, and feature engineering
-   - Mentored a PhD-level junior engineer on model deployment, testing, and production performance tuning
-
-5. Andela - Software Engineer (May 2022 – Apr 2024)
-   - Placed with top-tier US companies as part of Andela's elite engineering network
-   - Contributed to multiple production systems across MedTech and enterprise software
-
-6. VG Platform Inc - Software Engineer, MedTech (Jan 2024 – Mar 2024)
-   - Built backend services for a health-technology product: medication reminders, analytics, patient tracking
-   - Integrated Azure App Service and Azure Container Registry for deployment and scalability
-
-7. Prunedge - Backend Developer (Feb 2023 – Jul 2023)
-   - Designed and implemented a notification microservice handling push, email, and SMS delivery for thousands of users
-   - Built authentication, authorization, and user-invitation systems across multiple services
-   - Developed wallet APIs supporting withdrawals, transfers, and deposits in production financial systems
-
-8. ProDevs - Software Engineer (Jan 2023 – Jun 2023)
-   - Developed REST APIs using FastAPI for prescription management and automated patient reminders
-   - Contributed backend services to medical technology and real-estate management platforms
-
-9. Bookclinic - Founding Engineer / CTO (Dec 2025 – Present)
-   - Building appointment and booking platform for healthcare providers and clinics from the ground up
-   - Leading technical architecture, backend infrastructure, and product decisions
-
-10. Remllo - Founding Engineer (Jul 2025 – Present)
-    - Building a fintech/payments product in the US market
-
-11. ExcelMind - AI Engineer (Jul 2024 – Sep 2024)
-    - Built a RAG-based contextual explanation system using NLP models, vector retrieval, and structured output generation
-    - Designed data pipelines for training, evaluation, and deployment of NLP-driven exam pattern prediction models
-
-SKILLS:
-- Machine Learning: TensorFlow, PyTorch, scikit-learn, feature engineering, model training & evaluation, computer vision, NLP, transfer learning, pricing models, predictive analytics, A/B testing, ETL pipelines
-- AI & LLM Systems: GPT-4o, Gemini, LLaMA, RAG pipelines, pgvector, FAISS, embeddings, semantic search, prompt engineering, Google ADK, LangChain, LangGraph, multi-agent orchestration
-- Backend Engineering: Python (FastAPI, AsyncIO, Pydantic), Go, Node.js, Django, DRF, REST, gRPC, WebSockets, Kafka, Redis, MQTT, PostgreSQL
-- MLOps & Model Serving: Kubernetes, Docker, Ray Serve, Seldon, Anyscale, Snowflake, Terraform, GitHub Actions, CI/CD automation, model versioning, deployment pipelines, load testing
-- Distributed Systems: Event-driven architecture, microservices, high-throughput pipelines, real-time telemetry, stream processing, anomaly detection
-- Cloud & Observability: GCP (Vertex AI, Cloud Run), AWS, EKS, Prometheus, Grafana, Loki, CloudWatch, cost monitoring
-
-EDUCATION:
-- B.Sc. Software Engineering, Babcock University (2021–2024)
-- Thesis: ML-Based Predictive Model for Colorectal Cancer Patient Survival
-- Valedictorian 2020 (Yeshua High School, 2014–2020)
-
-CERTIFICATIONS:
-- Deep Learning Specialization (DeepLearning.AI)
-- Applied Concurrency in Go
-- DeepLearning.AI TensorFlow Developer Specialization
-- TensorFlow Developer Certificate (Google)
-- Selected for Google ML Bootcamp 2022 (top Sub-Saharan African candidates)
-
-PROJECTS:
-- Agentic RAG System (ExcelMind): NLP models, vector search, structured output generation
-- Zero-to-One AI Deployment Automation (TripAdvisor): CLI tool, Terraform, Helm, Kubernetes, AWS
-- Real-time Fleet Intelligence Platform (NovaTrack): Go, MQTT, gRPC, PostgreSQL, Redis
-- ML-Based Colorectal Cancer Survival Prediction (Thesis): supervised learning, clinical data
-- Bookclinic (Founding Engineer / CTO): healthcare SaaS, backend architecture
-- Remllo (Founding Engineer): fintech product
-
-OPEN TO:
-- Machine Learning Engineer, Senior Software Engineer, AI Engineer, MLOps / ML Infrastructure Engineer, Backend Engineer
-- Senior backend, ML platform, infrastructure, and research roles at US companies
-- Open to relocation from Lagos, Nigeria
-
-PERSONAL:
-- Languages: English (Native), Nigerian Pidgin (Native)
-- Hobbies: Quad biking, outdoor activities, nature exploration, technology innovation
-- Soft skills: Strong communicator, mentors engineers (mentored PhD-level engineers), DRI mindset, on-call incident response, cross-functional collaboration
-- Speaker at tech events (community involvement in Nigerian tech ecosystem)
-`;
+export const proofNames = ["Boostr", "Tripadvisor", "Zazmic (Google Cloud Premier Partner)", "Credrails", "Google ML Bootcamp"];

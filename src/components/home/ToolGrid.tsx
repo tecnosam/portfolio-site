@@ -32,7 +32,7 @@ export default function ToolGrid() {
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs text-base-content/30">0{i + 1}</span>
-              {tool.tag && <span className="eyebrow text-primary/80">{tool.tag}</span>}
+              <span className="eyebrow text-primary/80">{tool.audience}</span>
             </div>
             <h3 className="mt-auto pt-10 font-display text-3xl md:text-4xl font-light tracking-tight transition-colors duration-500 group-hover:text-primary">
               {tool.title}

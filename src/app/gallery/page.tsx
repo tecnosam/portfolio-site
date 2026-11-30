@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+
+// Hidden from navigation until it has real content.
+export const metadata: Metadata = { robots: { index: false, follow: true } };
+
 import GalleryGrid from "./GalleryGrid";
 
 export default function GalleryPage() {

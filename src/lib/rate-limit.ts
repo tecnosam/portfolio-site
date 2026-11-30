@@ -1,24 +1,19 @@
-import { createClient } from "@supabase/supabase-js";
+// A daily cap on Ask About Sam calls, counted per server instance. It is a cost guard against
+// runaway usage, not an exact global limit.
 
 const GLOBAL_DAILY_LIMIT = 5_000;
 
-function getDb() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-}
+let day = "";
+let count = 0;
 
-export type RateLimitResult =
-  | { allowed: true }
-  | { allowed: false; reason: "global" };
+export type RateLimitResult = { allowed: true } | { allowed: false; reason: "global" };
 
 export async function checkGlobalRateLimit(): Promise<RateLimitResult> {
-  const { data: count } = await getDb().rpc("increment_rate_limit", {
-    p_key: "global:ask-sam",
-  });
-  if (typeof count === "number" && count > GLOBAL_DAILY_LIMIT) {
-    return { allowed: false, reason: "global" };
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== day) {
+    day = today;
+    count = 0;
   }
-  return { allowed: true };
+  count += 1;
+  return count > GLOBAL_DAILY_LIMIT ? { allowed: false, reason: "global" } : { allowed: true };
 }

@@ -1,67 +1,31 @@
+// In-memory cache for AI results. Function instances are reused across requests, so repeat
+// questions are served without another model call. Entries are keyed by the knowledge version,
+// so editing Samuel's documents invalidates every cached answer automatically.
+
 import { createHash } from "crypto";
-import { createClient } from "@supabase/supabase-js";
-import { getIndex } from "./pinecone";
+import { KNOWLEDGE_VERSION } from "@/lib/knowledge";
 
-const TTL_MS = 24 * 60 * 60 * 1000;   // 24 h entry lifetime
-const STATS_TTL_MS = 5 * 60 * 1000;   // re-check Pinecone at most every 5 min
+const TTL_MS = 24 * 60 * 60 * 1000;
+const MAX_ENTRIES = 500;
 
-// Plain server-side client — cache ops don't need user cookies
-function getDb() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-}
-
-// Pinecone version is kept in-process — it's just a number
-let cachedVersion: number | null = null;
-let cachedVersionAt = 0;
-
-async function getPineconeVersion(): Promise<number> {
-  const now = Date.now();
-  if (cachedVersion !== null && now - cachedVersionAt < STATS_TTL_MS) {
-    return cachedVersion;
-  }
-  try {
-    const stats = await getIndex().describeIndexStats();
-    cachedVersion = stats.totalRecordCount ?? 0;
-    cachedVersionAt = now;
-  } catch {
-    cachedVersion ??= 0;
-  }
-  return cachedVersion;
-}
+const store = new Map<string, { value: unknown; at: number }>();
 
 export function checksum(...inputs: string[]): string {
   return createHash("sha256").update(inputs.join("\0")).digest("hex").slice(0, 24);
 }
 
 export async function getCached<T>(key: string): Promise<T | null> {
-  const { data, error } = await getDb()
-    .from("ai_cache")
-    .select("value, pinecone_version, created_at")
-    .eq("cache_key", key)
-    .single();
-
-  if (error || !data) return null;
-
-  if (Date.now() - new Date(data.created_at).getTime() > TTL_MS) {
-    await getDb().from("ai_cache").delete().eq("cache_key", key);
+  const k = `${KNOWLEDGE_VERSION}:${key}`;
+  const hit = store.get(k);
+  if (!hit) return null;
+  if (Date.now() - hit.at > TTL_MS) {
+    store.delete(k);
     return null;
   }
-
-  const version = await getPineconeVersion();
-  if (version !== data.pinecone_version) {
-    await getDb().from("ai_cache").delete().eq("cache_key", key);
-    return null;
-  }
-
-  return data.value as T;
+  return hit.value as T;
 }
 
 export async function setCached<T>(key: string, value: T): Promise<void> {
-  const version = await getPineconeVersion();
-  await getDb()
-    .from("ai_cache")
-    .upsert({ cache_key: key, value, pinecone_version: version, created_at: new Date().toISOString() });
+  if (store.size >= MAX_ENTRIES) store.delete(store.keys().next().value!);
+  store.set(`${KNOWLEDGE_VERSION}:${key}`, { value, at: Date.now() });
 }

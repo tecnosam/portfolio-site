@@ -1,21 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getModel, generateWithRetry } from "@/lib/gemini";
 import { checksum, getCached, setCached } from "@/lib/cache";
-import { embedText } from "@/lib/embeddings";
-import { querySimilar } from "@/lib/pinecone";
+import { selectContext } from "@/lib/knowledge";
+import { AI_RULES } from "@/lib/profile-knowledge";
 
 function buildPrompt(jobDescription: string, profileContext: string): string {
   return `You are an expert career coach and resume analyst. Analyze how well Samuel Abolo fits the following job description.
 
-SAMUEL'S PROFILE:
+${AI_RULES}
+
 ${profileContext}
 
 JOB DESCRIPTION:
 ${jobDescription}
 
 Provide an analysis in the following JSON format (return ONLY valid JSON, no markdown).
-Keep analysis fields (scoreReasoning, strengths, gaps, highlightedExperience, verdict) concise — 1-2 sentences each, max 4 items per array.
-The tailoredResume section should be detailed and high-quality — this is the most important output.
+Keep analysis fields (scoreReasoning, strengths, gaps, highlightedExperience, verdict) concise, 1-2 sentences each, max 4 items per array.
+The tailoredResume section should be detailed and high-quality. It is the most important output.
+Use only roles, dates, titles, metrics and credentials from the excerpts. Years of experience must be phrased exactly as the rules state.
 {
   "fitScore": <number 1-100>,
   "scoreReasoning": "<2 sentences>",
@@ -29,7 +31,7 @@ The tailoredResume section should be detailed and high-quality — this is the m
     { "company": "<company>", "achievement": "<achievement>", "relevance": "<one sentence>" }
   ],
   "tailoredResume": {
-    "summary": "<2-3 sentences. State Samuel's title, years of experience, and the 2-3 most relevant things he has done. Name actual companies and technologies. No generic filler.>",
+    "summary": "<2-3 sentences. State Samuel's title, the approved years wording from the rules, and the most relevant things he has done. Name actual companies and technologies. No generic filler.>",
     "topSkills": ["<skill explicitly listed in JD>", "<skill2>", "<skill3>", "<skill4>", "<skill5>"],
     "relevantExperience": [
       {
@@ -38,7 +40,7 @@ The tailoredResume section should be detailed and high-quality — this is the m
         "period": "<period>",
         "tailoredBullets": [
           "<action verb + what was built + tech stack used + quantified result. Stop there. No clause explaining why it matters for the role. No 'directly,' 'crucial for,' 'demonstrating expertise in,' 'precisely aligning,' or 'establishing.' No em dashes.>",
-          "<bullet 2 — same format: verb, what, tech, number. Choose accomplishments whose keywords naturally overlap with the JD without stating the overlap.>",
+          "<bullet 2, same format: verb, what, tech, number. Choose accomplishments whose keywords naturally overlap with the JD without stating the overlap.>",
           "<bullet 3>"
         ]
       }
@@ -46,14 +48,15 @@ The tailoredResume section should be detailed and high-quality — this is the m
     "whyHire": "<2 sentences. Concrete: name the role requirement, name the specific Samuel achievement that meets it. No vague praise.>",
     "education": [
       {
-        "institution": "<institution name exactly as it appears in the documents>",
+        "institution": "<institution name exactly as it appears in the excerpts>",
         "degree": "<degree or qualification>",
         "period": "<years>",
-        "note": "<thesis title, or achievement such as Valedictorian, if present in documents — otherwise omit this field>"
+        "note": "<thesis title, or achievement such as Valedictorian, if present in the excerpts, otherwise omit this field>"
       }
     ]
   },
-  "verdict": "<one impactful sentence>"
+  "verdict": "<one impactful sentence>",
+  "nextStep": "<one sentence inviting the hiring team to book a 30 minute call, ending with the booking link>"
 }`;
 }
 
@@ -72,16 +75,6 @@ async function extractTextFromFile(file: File): Promise<string> {
     "Extract all the text from this document. Return only the raw text content, no formatting or commentary.",
   ]);
   return result.response.text();
-}
-
-async function fetchRAGContext(query: string): Promise<string> {
-  const embedding = await embedText(query);
-  // Fetch all vectors (index has ~13) so the AI sees the full document set,
-  // not just the semantically closest chunks — prevents skills/tools from being dropped.
-  const matches = await querySimilar(embedding, 20);
-  return matches
-    .map((m) => (m.metadata as { text: string }).text)
-    .join("\n\n");
 }
 
 export async function POST(req: NextRequest) {
@@ -109,12 +102,11 @@ export async function POST(req: NextRequest) {
 
   const model = getModel("gemini-2.5-flash");
 
-  let profileContext = "";
-  try {
-    profileContext = await fetchRAGContext(jobDescription);
-  } catch (err) {
-    console.error("RAG retrieval error:", err);
-  }
+  // Preflight: highlight every part of Samuel's documents this job description touches.
+  const { context: profileContext } = await selectContext(jobDescription, {
+    task: "Score Samuel's fit for this job description, list strengths and gaps, and write a tailored one-page resume.",
+    breadth: "broad",
+  });
 
   try {
     const text = await generateWithRetry(model, buildPrompt(jobDescription, profileContext), { json: true });

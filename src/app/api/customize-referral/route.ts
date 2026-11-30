@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getModel, generateWithRetry } from "@/lib/gemini";
 import { checksum, getCached, setCached } from "@/lib/cache";
-import { embedText } from "@/lib/embeddings";
-import { querySimilar } from "@/lib/pinecone";
+import { selectContext } from "@/lib/knowledge";
+import { AI_RULES } from "@/lib/profile-knowledge";
+import { skills } from "@/lib/data";
 
 async function extractTextFromFile(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
@@ -47,20 +48,11 @@ export async function POST(req: NextRequest) {
   const cached = await getCached(cacheKey);
   if (cached) return NextResponse.json(cached);
 
-  // Build a search query that surfaces the most relevant parts of Samuel's documents
-  const searchQuery = [jobTitle, jobDescription.slice(0, 400)].filter(Boolean).join(" ");
-
-  let ragContext = "";
-  try {
-    const embedding = await embedText(searchQuery);
-    const matches = await querySimilar(embedding, 10);
-    ragContext = matches
-      .filter((m) => m.score && m.score > 0.45)
-      .map((m) => (m.metadata as { text: string }).text)
-      .join("\n\n");
-  } catch (err) {
-    console.error("RAG retrieval error:", err);
-  }
+  // Preflight: highlight the parts of Samuel's documents that matter for this role.
+  const { context: ragContext } = await selectContext([jobTitle, jobDescription].filter(Boolean).join("\n\n"), {
+    task: "Write a referral kit for Samuel tailored to this role: pitch, strengths, achievements, relevant experience and skills.",
+    breadth: "broad",
+  });
 
   const roleContext = jobDescription
     ? `Job Description:\n${jobDescription}`
@@ -70,8 +62,9 @@ export async function POST(req: NextRequest) {
 
   const prompt = `You are helping someone refer Samuel Abolo for a specific role. Generate a customized referral kit tailored to this specific position.
 
-RELEVANT CONTEXT FROM SAMUEL'S DOCUMENTS:
-${ragContext || "No additional context retrieved — use your best knowledge of Samuel's profile."}
+${AI_RULES}
+
+${ragContext}
 
 TARGET ROLE CONTEXT:
 ${roleContext}
@@ -87,7 +80,7 @@ Generate a customized referral kit in JSON format (return ONLY valid JSON, no ma
     "<strength 4>",
     "<strength 5>"
   ],
-  "whyNow": "<1-2 sentences on why Sam is an especially timely hire for this type of role>",
+  "whyNow": "<1-2 sentences on why Sam is an especially timely hire for this type of role. End with the booking link.>",
   "topAchievements": [
     { "achievement": "<specific quantified achievement>", "relevance": "<why it matters for this role>" }
   ],
@@ -99,14 +92,14 @@ Generate a customized referral kit in JSON format (return ONLY valid JSON, no ma
       "period": "<period>",
       "highlights": [
         "<action verb + what was built + tech used + quantified result. No clause explaining relevance to the role. No 'directly,' 'crucial for,' 'demonstrating,' 'precisely aligning.' No em dashes.>",
-        "<bullet 2 — same format>",
+        "<bullet 2, same format>",
         "<bullet 3>"
       ]
     }
   ],
   "relevantSkills": [
     {
-      "category": "<must be exactly one of: Machine Learning, AI & LLM Systems, Backend Engineering, MLOps & Model Serving, Distributed Systems, Cloud & Observability>",
+      "category": "<must be exactly one of: ${skills.map((s) => s.category).join(", ")}>",
       "items": ["<most relevant skills from that category for this role>"]
     }
   ]

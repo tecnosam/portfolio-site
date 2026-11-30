@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useLenis } from "lenis/react";
 import { ArrowUp } from "lucide-react";
 import { profile } from "@/lib/data";
-import { navLinks, aiTools } from "@/lib/site-nav";
-import LagosClock from "@/components/motion/LagosClock";
+import { footerLinks, aiTools } from "@/lib/site-nav";
+import LocalTime from "@/components/ui/LocalTime";
 
 const socials = [
   { href: profile.socials.github, label: "GitHub" },
   { href: profile.socials.linkedin, label: "LinkedIn" },
-  { href: profile.socials.twitter, label: "Twitter" },
+  { href: profile.socials.twitter, label: "X / Twitter" },
   { href: `mailto:${profile.email}`, label: "Email" },
 ];
 
@@ -23,15 +23,15 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-10 md:grid-cols-12">
           <div className="col-span-2 md:col-span-5 space-y-4">
             <p className="font-display text-2xl leading-snug max-w-sm">
-              Senior Software Engineer building production AI systems and distributed backends.
+              AI Platform Engineer. I turn AI strategy into production AI platforms.
             </p>
             <p className="eyebrow">
-              Lagos, Nigeria · <LagosClock /> WAT
+              {profile.locationLine}<br /><LocalTime />
             </p>
           </div>
 
           <FooterList title="Pages" className="md:col-span-2 md:col-start-7">
-            {navLinks.map((l) => <FooterLink key={l.href} href={l.href}>{l.label}</FooterLink>)}
+            {footerLinks.map((l) => <FooterLink key={l.href} href={l.href}>{l.label}</FooterLink>)}
           </FooterList>
           <FooterList title="AI tools" className="md:col-span-2">
             {aiTools.map((l) => <FooterLink key={l.href} href={l.href}>{l.title}</FooterLink>)}

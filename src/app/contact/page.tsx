@@ -63,7 +63,7 @@ function ContactForm() {
             ].filter((l) => l !== undefined).join("\n").trim();
             setForm((f) => ({
               ...f,
-              subject: f.subject || `Re: ${data.inferredRole} — ${data.fitScore}/100 fit`,
+              subject: f.subject || `Re: ${data.inferredRole}, ${data.fitScore}/100 fit`,
               message: f.message || msg,
             }));
           }
@@ -76,9 +76,9 @@ function ContactForm() {
     e.preventDefault();
     setStatus("loading");
     const refFooter = jdRef
-      ? `\n\n— JD Reference: ${jdRef}`
+      ? `\n\nJD Reference: ${jdRef}`
       : inquiryRef
-      ? `\n\n— AI Analysis Ref: ${inquiryRef}`
+      ? `\n\nAI Analysis Ref: ${inquiryRef}`
       : "";
     const payload = {
       ...form,
@@ -104,7 +104,7 @@ function ContactForm() {
           <CheckCircle size={40} className="text-success" />
           <div>
             <h3 className="font-bold text-base-content text-lg mb-1">Message sent!</h3>
-            <p className="text-base-content/50 text-sm">I&apos;ll get back to you within 24–48 hours.</p>
+            <p className="text-base-content/50 text-sm">I&apos;ll get back to you within 48 hours.</p>
           </div>
           <button onClick={() => setStatus("idle")} className="btn btn-outline btn-sm mt-2">
             Send another
@@ -219,19 +219,20 @@ export default function ContactPage() {
 
           <div className="flex items-center gap-1.5 text-xs text-base-content/40 mt-2">
             <MapPin size={12} />
-            <span>{profile.location} · {profile.openTo}</span>
+            <span>{profile.locationLine}</span>
           </div>
+
+          <a href={profile.bookingHref} className="btn btn-primary w-full mt-2">Book a 30 min call</a>
+          <p className="text-xs text-base-content/70">{profile.responseTime}</p>
 
           <div className="card bg-primary/5 border border-primary/15 mt-2">
             <div className="card-body p-5">
               <h3 className="font-semibold text-base-content text-sm mb-3">Open to Opportunities</h3>
               <ul className="space-y-2">
                 {[
-                  "Senior Backend / AI Platform roles",
-                  "ML Infrastructure & MLOps",
-                  "Research Engineering",
-                  "Technical Advisory / Consulting",
-                  "Speaking Engagements",
+                  "Senior and staff AI platform roles",
+                  "ML infrastructure work",
+                  "Select advisory work",
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2 text-base-content/60 text-xs">
                     <span className="size-1.5 rounded-full bg-primary flex-shrink-0" />

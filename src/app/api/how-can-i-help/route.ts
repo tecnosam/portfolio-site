@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getModel, generateWithRetry } from "@/lib/gemini";
 import { checksum, getCached, setCached } from "@/lib/cache";
-import { embedText } from "@/lib/embeddings";
-import { querySimilar } from "@/lib/pinecone";
+import { selectContext } from "@/lib/knowledge";
+import { AI_RULES } from "@/lib/profile-knowledge";
 
 export async function POST(req: NextRequest) {
   const { businessInfo } = await req.json();
@@ -15,24 +15,19 @@ export async function POST(req: NextRequest) {
   const cached = await getCached(cacheKey);
   if (cached) return NextResponse.json(cached);
 
-  let profileContext = "";
-  try {
-    const embedding = await embedText(businessInfo.slice(0, 600));
-    const matches = await querySimilar(embedding, 10);
-    profileContext = matches
-      .filter((m) => m.score && m.score > 0.45)
-      .map((m) => (m.metadata as { text: string }).text)
-      .join("\n\n");
-  } catch (err) {
-    console.error("RAG retrieval error:", err);
-  }
+  // Preflight: highlight the parts of Samuel's documents relevant to this business.
+  const { context: profileContext } = await selectContext(businessInfo, {
+    task: "Explain specifically how Samuel could help this business: quick wins, strategic work, tech recommendations and engagement models.",
+    breadth: "broad",
+  });
 
   const model = getModel("gemini-2.5-flash");
 
-  const prompt = `You are Samuel Abolo, a Senior Software Engineer. A business has shared their context with you. Generate a detailed, specific, and genuinely useful analysis of how YOU (Samuel) can help their business.
+  const prompt = `You are Samuel Abolo, an AI Platform Engineer. A business has shared their context with you. Generate a detailed, specific, and genuinely useful analysis of how YOU (Samuel) can help their business.
 
-YOUR PROFILE:
-${profileContext || "Senior Software Engineer with 5+ years across ML, AI systems, backend engineering, and MLOps."}
+${AI_RULES}
+
+${profileContext}
 
 BUSINESS INFORMATION SHARED:
 ${businessInfo}
@@ -46,7 +41,7 @@ Generate a compelling analysis in JSON format (return ONLY valid JSON, no markdo
       "area": "<specific area>",
       "problem": "<problem you identified in their business>",
       "solution": "<specific thing Sam would do>",
-      "impact": "<expected outcome with rough metrics if possible>",
+      "impact": "<expected outcome. Only cite Samuel's past numbers from the excerpts; do not promise specific numbers for this business>",
       "timeframe": "<how quickly this could be delivered>"
     }
   ],
@@ -68,7 +63,7 @@ Generate a compelling analysis in JSON format (return ONLY valid JSON, no markdo
   "engagementModels": [
     { "type": "<Full-time / Contract / Advisory>", "description": "<what this would look like>", "bestFor": "<when this model makes sense>" }
   ],
-  "callToAction": "<specific next step Sam recommends for this business>"
+  "callToAction": "<specific next step Sam recommends for this business, ending with the booking link>"
 }`;
 
   try {

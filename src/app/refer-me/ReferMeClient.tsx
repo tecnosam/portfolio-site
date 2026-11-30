@@ -8,16 +8,15 @@ import ReactMarkdown from "react-markdown";
 import { profile, experience, skills, education, certifications } from "@/lib/data";
 import { LinkedinIcon } from "@/components/ui/SocialIcons";
 
-const DEFAULT_PITCH = `Samuel ships production systems built for real load. At TripAdvisor, he cut AI deployment time from two weeks to 30 minutes and improved ML query runtimes 360x. He works across backend engineering, ML pipelines, and distributed infrastructure with equal depth in each. He's based in Lagos, open to relocation, and looking for senior engineering roles at US companies.`;
+const DEFAULT_PITCH = `Samuel turns AI strategy into production AI platforms. At Boostr he helped establish the AI agent platform from zero on GCP with Vertex AI, Gemini and Google ADK, building 2 of its 4 production agents. Before that, at Tripadvisor, he delivered 90% lower inference latency and took ML services from 2 weeks to under 30 minutes to deploy. He is based in Lagos, working from Nairobi, remote-native and open to relocation.`;
 
 const DEFAULT_STRENGTHS = [
-  "He leaves quantified results at every role: 360x faster queries, 90% lower inference latency, and deployment time cut from two weeks to 30 minutes.",
-  "He writes Python and Go fluently and picks based on what the system needs.",
-  "He designs distributed systems from scratch, event-driven and built for high throughput.",
-  "He's taken ML models from training through RAG pipelines to production Kubernetes deployments.",
-  "He's mentored PhD-level engineers and led cross-functional delivery without drama.",
-  "He owns problems end-to-end, with on-call incident response experience at AI platforms serving real traffic.",
-  "Five years of shipping across backend, ML infrastructure, and distributed systems, with depth in all three.",
+  "**Built from zero**: helped establish Boostr's AI agent platform, building 2 of its 4 production agents and the patterns the other 2 reused.",
+  "**Production safety for LLMs**: leading the move to a read-only, validated LLM planner that removes LLM-invented values from production writes, verified by zero-regression parity tests.",
+  "**Platform results at Tripadvisor**: 90% lower inference latency, 2 weeks to under 30 minutes to deploy, and hours to under 40 seconds for pipeline queries.",
+  "**Technical leadership**: wrote the event-driven architecture design doc for the chief architect and led the technical and security review of multi-tenancy.",
+  "**Builds teams**: interviews candidates for a Senior Backend / Platform Engineer role and mentors a junior engineer.",
+  "**Shipping software since 2018**, with 5+ years building ML and AI systems.",
 ];
 
 function CopyButton({ text }: { text: string }) {
@@ -77,7 +76,7 @@ export default function ReferMeClient() {
     ? customKit.relevantExperience
     : experience.slice(0, 3).map((e) => ({
         company: e.company,
-        role: e.role,
+        role: e.contract ? `${e.role} (Contract)` : e.role,
         period: e.period,
         highlights: e.highlights.slice(0, 2),
       }));
@@ -85,7 +84,7 @@ export default function ReferMeClient() {
   const displaySkills = customKit?.relevantSkills
     ? customKit.relevantSkills.map((rs) => ({
         category: rs.category,
-        icon: skills.find((s) => s.category === rs.category)?.icon ?? "⚡",
+        icon: skills.find((s) => s.category === rs.category)?.icon ?? "",
         items: rs.items,
       }))
     : skills.slice(0, 4);
@@ -152,10 +151,10 @@ export default function ReferMeClient() {
       // ════════════════════════════════════════════════════
       txt("SAMUEL ABOLO", ML, true, 20, BLACK);
       y += 7;
-      txt("Senior Software Engineer  |  Backend Systems  |  LLM Infrastructure", ML, false, 9.5, MID);
+      txt("AI Platform Engineer  |  Agentic AI Platforms  |  ML Infrastructure", ML, false, 9.5, MID);
       y += 5;
-      // All contact on one line — ATS parses left-to-right cleanly
-      const contact = [profile.email, profile.phone, "linkedin.com/in/samuel-abolo-24431a176", "github.com/tecnosam"].join("  |  ");
+      // All contact on one line: ATS parses left-to-right cleanly
+      const contact = [profile.email, "linkedin.com/in/samuel-abolo-24431a176", "github.com/tecnosam"].join("  |  ");
       wrap(contact, 0, false, 8.5, MID, 4.5);
       y += 2;
       doc.setDrawColor(...RULE);
@@ -188,7 +187,7 @@ export default function ReferMeClient() {
         // Role on its own line
         txt(`${exp.role}`, ML, false, 9.5, MID);
         y += 5;
-        // Bullets — max 2 per role for 1-page constraint
+        // Bullets: max 2 per role for 1-page constraint
         exp.highlights.slice(0, 2).forEach((h) => {
           wrap(`- ${h}`, 3, false, 9.5, DARK, 4.8);
         });
@@ -196,7 +195,7 @@ export default function ReferMeClient() {
       });
 
       // ════════════════════════════════════════════════════
-      // SKILLS  (inline per category — no emoji, ATS-safe)
+      // SKILLS  (inline per category, no emoji, ATS-safe)
       // ════════════════════════════════════════════════════
       section("SKILLS");
       displaySkills.forEach((sg) => {
@@ -209,27 +208,17 @@ export default function ReferMeClient() {
       // EDUCATION
       // ════════════════════════════════════════════════════
       section("EDUCATION");
-      education.forEach((edu, i) => {
+      education.forEach((edu) => {
         txt(edu.institution, ML, true, 9.5, BLACK);
         txt(edu.period, PW - MR, false, 9, MID, "right");
         y += 5;
-        const degreeLine = "achievement" in edu && edu.achievement
-          ? `${edu.degree}  |  ${edu.achievement}`
-          : edu.degree;
-        txt(degreeLine, ML, false, 9.5, MID);
+        txt(edu.degree, ML, false, 9.5, MID);
         y += 4.5;
-        if ("thesis" in edu && edu.thesis) {
-          const thLines = doc.splitTextToSize(`Thesis: ${edu.thesis}`, CW) as string[];
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(8.5);
-          doc.setTextColor(...MID);
-          doc.text(thLines, ML, y);
-          y += thLines.length * 4;
-        }
-        if (i < education.length - 1) y += 2;
       });
-      y += 5;
-      txt("Thesis: ML-Based Predictive Model for Colorectal Cancer Patient Survival", ML, false, 8.5, MID);
+      certifications.forEach((c) => {
+        txt(`- ${c}`, ML, false, 8.5, MID);
+        y += 4.2;
+      });
 
       doc.save("Samuel_Abolo_Resume.pdf");
       track("resume_downloaded", { source: "refer_me_generated" });
@@ -264,7 +253,7 @@ export default function ReferMeClient() {
         <div className="flex-1">
           <p className="font-bold text-base-content text-base mb-1">You came here for the resume.</p>
           <p className="text-base-content/60 text-sm leading-relaxed">
-            Optionally tailor it to a specific role using the AI customizer below, then hit <strong>Download Resume</strong> in the sidebar — it generates a fresh PDF from the current data.
+            Optionally tailor it to a specific role using the AI customizer below, then hit <strong>Download Resume</strong> in the sidebar. It generates a fresh PDF from the current data.
           </p>
         </div>
         <button
@@ -498,7 +487,7 @@ export default function ReferMeClient() {
           <div className="card-body p-5">
             <h2 className="font-bold text-base-content text-sm mb-3">Open To</h2>
             <ul className="space-y-2">
-              {["Senior SWE / Staff Engineer", "AI Platform Engineer", "ML Infrastructure Engineer", "Backend Engineer (Python / Go)", "Research Engineer", "Technical Lead"].map((role) => (
+              {["Senior and staff engineering roles", "AI Platform Engineer", "ML Infrastructure Engineer", "Select advisory work"].map((role) => (
                 <li key={role} className="flex items-center gap-2 text-xs text-base-content/60">
                   <span className="size-1.5 rounded-full bg-primary flex-shrink-0" />{role}
                 </li>
@@ -515,9 +504,6 @@ export default function ReferMeClient() {
                 <p className="text-base-content font-semibold text-xs">{e.institution}</p>
                 <p className="text-primary text-xs">{e.degree}</p>
                 <p className="text-base-content/40 text-xs">{e.period}</p>
-                {"achievement" in e && e.achievement && (
-                  <span className="badge badge-warning badge-soft badge-xs mt-1">🏆 {e.achievement}</span>
-                )}
               </div>
             ))}
           </div>

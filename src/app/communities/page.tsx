@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+
+// Hidden from navigation until it has real content.
+export const metadata: Metadata = { robots: { index: false, follow: true } };
+
 import Image from "next/image";
 import Link from "next/link";
 import { Users, GraduationCap } from "lucide-react";
@@ -8,7 +13,7 @@ const communities = [
     role: "Member",
     description: "Active participant in GDG Nigeria events focused on AI/ML, backend systems, and distributed computing with the local developer community.",
     impact: "Active contributor to the Nigerian tech ecosystem",
-    year: "2022 – Present",
+    year: "2022 to Present",
     type: "community",
   },
   {
@@ -24,7 +29,7 @@ const communities = [
     role: "Software Engineer",
     description: "Part of Andela's network of top African tech talent, connected with engineers across the continent building impactful products for global companies.",
     impact: "2 years in network, placed with top-tier US companies",
-    year: "2022 – 2024",
+    year: "2022 to 2024",
     type: "community",
   },
 ];
@@ -49,7 +54,7 @@ const communities = [
 const universityActivities = [
   {
     institution: "Babcock University",
-    period: "2021 – 2024",
+    period: "2021 to 2024",
     roles: [
       { org: "BUCC", title: "Lead Developer", year: "23/24" },
       { org: "BUCC", title: "Software Engineering Senator", year: "22/23" },
@@ -57,15 +62,15 @@ const universityActivities = [
       { org: "Google Developer Students Club", title: "Technical Lead", year: "23/24" },
       { org: "Google Developer Students Club", title: "Data Science Lead", year: "23/24" },
       { org: "Google Developer Students Club", title: "Web Development Co-lead", year: "22/23" },
-      { org: "Enactus", title: "Technical Lead", year: "2021 – 2022" },
+      { org: "Enactus", title: "Technical Lead", year: "2021 to 2022" },
     ],
   },
   {
     institution: "Yeshua High School",
-    period: "2017 – 2020",
+    period: "2017 to 2020",
     roles: [
-      { org: "JETS Club", title: "Member", year: "2017 – 2020" },
-      { org: "Programming Club", title: "Co-founder", year: "2019 – 2020" },
+      { org: "JETS Club", title: "Member", year: "2017 to 2020" },
+      { org: "Programming Club", title: "Co-founder", year: "2019 to 2020" },
     ],
     note: "Co-founded the school's Programming Club to teach students Data Science with Python and Functional Programming with Scala.",
   },
@@ -82,7 +87,7 @@ export default function CommunitiesPage() {
         </p>
       </div>
 
-      {/* Speaking — temporarily hidden */}
+      {/* Speaking: temporarily hidden */}
       {/* <section className="mb-14">
         <h2 className="text-xs font-semibold uppercase tracking-widest text-base-content/40 mb-5 flex items-center gap-2">
           <Mic size={14} /> Speaking
@@ -174,7 +179,7 @@ export default function CommunitiesPage() {
         </div>
       </section>
 
-      {/* Speaking CTA — temporarily hidden */}
+      {/* Speaking CTA: temporarily hidden */}
       {/* <div className="card bg-primary text-primary-content shadow-sm">
         <div className="card-body p-8 text-center gap-3">
           <h3 className="font-bold text-lg">Want me to speak at your event?</h3>

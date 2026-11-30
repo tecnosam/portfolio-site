@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI, GenerativeModel } from "@google/generative-ai";
+import { stripDashes } from "@/lib/profile-knowledge";
 
 const apiKey = process.env.GEMINI_API_KEY!;
 
@@ -17,7 +18,7 @@ type RetryOptions = {
 };
 
 // Retries with exponential backoff on 503 / rate-limit errors.
-// Pass json: true for routes that expect a JSON response — Gemini will then
+// Pass json: true for routes that expect a JSON response. Gemini will then
 // constrain its output to syntactically valid JSON (no truncated/broken output).
 export async function generateWithRetry(
   model: GenerativeModel,
@@ -38,7 +39,8 @@ export async function generateWithRetry(
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
       const result = await model.generateContent(request);
-      return result.response.text();
+      // Site copy rule: no em or en dashes, even when the model ignores the prompt.
+      return stripDashes(result.response.text());
     } catch (err) {
       lastError = err;
       const isRetryable =

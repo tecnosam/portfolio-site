@@ -1,6 +1,13 @@
 import { Star, GitFork, ArrowUpRight } from "lucide-react";
 import { GithubIcon } from "@/components/ui/SocialIcons";
+import type { Metadata } from "next";
 import { Reveal, LineReveal } from "@/components/motion/Reveal";
+
+export const metadata: Metadata = {
+  title: "Open source",
+  description: "Tailwise, pydongo and Paperkite: open-source work by Samuel Abolo on agent evaluation, Python tooling and AI-native browsing.",
+  alternates: { canonical: "/open-source" },
+};
 
 
 const pinnedRepos = [
@@ -16,8 +23,18 @@ const pinnedRepos = [
     demoHref: "https://tailwise.samuelabolo.dev",
   },
   {
+    name: "pydongo",
+    description: "A Pydantic-based ORM for MongoDB with typed models and schema validation, published on PyPI. Makes working with MongoDB in Python feel as natural as a typed ORM.",
+    tags: ["Python", "MongoDB", "ORM", "Pydantic"],
+    stars: 33,
+    forks: 6,
+    status: "Active",
+    featured: false,
+    href: "https://github.com/tecnosam/pydongo",
+  },
+  {
     name: "paperkite",
-    description: "An Electron-based browser with a chat panel built into every tab. Every URL hashes into a room, so anyone viewing the same page can talk in real time - no accounts, no invites. Ships with AI agent integration (Claude, GPT, Gemini, local Ollama) over MCP, plus Whisper-powered audio and page translation, backed by a self-hostable Go chat service.",
+    description: "An Electron-based browser with a chat panel built into every tab. Every URL hashes into a room, so anyone viewing the same page can talk in real time, with no accounts and no invites. Ships with AI agent integration (Claude, GPT, Gemini, local Ollama) over MCP, plus Whisper-powered audio and page translation, backed by a self-hostable Go chat service.",
     tags: ["Electron", "TypeScript", "Go", "gRPC", "AI Agents", "MCP"],
     stars: 0,
     forks: 0,
@@ -27,18 +44,8 @@ const pinnedRepos = [
     demoHref: "https://paperkite.samuelabolo.dev",
   },
   {
-    name: "pydongo",
-    description: "A lightweight ORM for MongoDB using Pydantic models. Makes working with MongoDB in Python feel as natural as a typed ORM - schema validation, model serialization, and query building out of the box.",
-    tags: ["Python", "MongoDB", "ORM", "Pydantic"],
-    stars: 33,
-    forks: 6,
-    status: "Active",
-    featured: false,
-    href: "https://github.com/tecnosam/pydongo",
-  },
-  {
     name: "voicebox",
-    description: "Open-source Python tool for voice calls and messaging over LAN. Built on top of the TCP/IP protocol - peer-to-peer audio streaming and text messaging without a central server.",
+    description: "Open-source Python tool for voice calls and messaging over LAN. Built on top of the TCP/IP protocol: peer-to-peer audio streaming and text messaging without a central server.",
     tags: ["Python", "TCP", "Networking", "Audio"],
     stars: 7,
     forks: 2,
@@ -48,7 +55,7 @@ const pinnedRepos = [
   },
   {
     name: "teasr",
-    description: "A Brainf*ck compiler implementation written in C. A low-level systems programming exercise - lexing, parsing, and code generation for an esoteric language.",
+    description: "A Brainf*ck compiler implementation written in C. A low-level systems programming exercise: lexing, parsing, and code generation for an esoteric language.",
     tags: ["C", "Compiler", "Systems Programming"],
     stars: 0,
     forks: 0,
@@ -68,7 +75,7 @@ const pinnedRepos = [
   },
   {
     name: "golang-service-cookiecutter",
-    description: "An opinionated Go microservice template - batteries-included scaffolding with project structure, Dockerfile, Makefile, and CI/CD config baked in so new services start production-ready.",
+    description: "An opinionated Go microservice template with batteries-included scaffolding with project structure, Dockerfile, Makefile, and CI/CD config baked in so new services start production-ready.",
     tags: ["Go", "Microservices", "Templates", "DevOps"],
     stars: 0,
     forks: 0,
@@ -186,7 +193,7 @@ export default function OpenSourcePage() {
                 <div className="flex items-center justify-between gap-4">
                   <Status status={repo.status} />
                   {repo.stars > 0 && (
-                    <span className="flex items-center gap-1 font-mono text-xs text-base-content/40"><Star size={12} /> {repo.stars}</span>
+                    <span className="flex items-center gap-1 font-mono text-xs text-base-content/40"><Star size={12} /> {repo.stars} GitHub stars</span>
                   )}
                 </div>
                 <h3 className="mt-10 font-display text-3xl md:text-4xl font-light tracking-tight transition-colors duration-500 group-hover:text-primary">

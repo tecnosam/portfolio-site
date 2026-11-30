@@ -1,33 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { getRow } from "@/lib/sheets";
 
-function getDb() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-}
-
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const row = await getRow("jd_submissions", id);
 
-  const { data, error } = await getDb()
-    .from("jd_submissions")
-    .select("job_description, inferred_role, fit_score, verdict")
-    .eq("id", id)
-    .single();
-
-  if (error || !data) {
+  if (!row) {
     return NextResponse.json({ error: "Submission not found" }, { status: 404 });
   }
 
   return NextResponse.json({
-    jobDescription: data.job_description,
-    inferredRole: data.inferred_role,
-    fitScore: data.fit_score,
-    verdict: data.verdict,
+    jobDescription: String(row.job_description ?? ""),
+    inferredRole: String(row.inferred_role ?? ""),
+    fitScore: Number(row.fit_score ?? 0),
+    verdict: String(row.verdict ?? ""),
   });
 }

@@ -52,7 +52,7 @@ export default function WorkList({ items }: { items: Work[] }) {
                 {p.tags.map((t) => <span key={t}>{t}</span>)}
                 {p.stars > 0 && (
                   <span className="flex items-center gap-1 text-base-content/55">
-                    <Star size={11} className="fill-current" /> {p.stars}
+                    <Star size={11} className="fill-current" /> {p.stars} GitHub stars
                   </span>
                 )}
               </div>

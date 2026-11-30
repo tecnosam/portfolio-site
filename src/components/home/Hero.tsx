@@ -7,9 +7,9 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { LineReveal, easeOutExpo } from "@/components/motion/Reveal";
 import Magnetic from "@/components/motion/Magnetic";
-import LagosClock from "@/components/motion/LagosClock";
+import LocalTime from "@/components/ui/LocalTime";
 import DownloadResumeLink from "@/components/ui/DownloadResumeLink";
-import { profile } from "@/lib/data";
+import { profile, yearsClaims } from "@/lib/data";
 
 const SignalField = dynamic(() => import("@/components/three/SignalField"), { ssr: false });
 
@@ -38,25 +38,33 @@ export default function Hero() {
       >
         <motion.div {...fadeIn(0.9)} className="flex items-start justify-between gap-6 eyebrow">
           <span className="leading-relaxed">
-            Machine learning · AI systems<br />Backends · MLOps
+            Samuel Abolo<br />AI Platform Engineer
           </span>
           <span className="text-right leading-relaxed">
-            Now · Agentic AI at Boostr<br />
-            Lagos <LagosClock /> WAT
+            <span className="inline-flex items-center gap-2 normal-case tracking-normal text-base-content/70">
+              <span className="relative flex size-1.5">
+                <span className="absolute inset-0 animate-ping rounded-full bg-primary opacity-60" />
+                <span className="relative size-1.5 rounded-full bg-primary" />
+              </span>
+              {profile.availability}
+            </span>
+            <br />
+            <LocalTime />
           </span>
         </motion.div>
 
         <div className="mt-auto">
           <h1
-            className="font-display font-medium leading-[0.86] tracking-[-0.065em] text-[clamp(4.5rem,15.5vw,15.5rem)]"
+            className="font-display font-medium leading-[0.9] tracking-[-0.055em] text-[clamp(2.9rem,8.2vw,8.5rem)]"
           >
             <LineReveal
               delay={0.15}
               stagger={0.12}
               lines={[
-                "Samuel",
-                <span key="abolo" className="block pl-[0.9em] text-base-content/35">
-                  Abolo<span className="text-primary">.</span>
+                "I turn AI strategy",
+                <span key="into" className="block pl-[0.9em] text-base-content/35">into production</span>,
+                <span key="platforms" className="block">
+                  AI platforms<span className="text-primary">.</span>
                 </span>,
               ]}
             />
@@ -64,14 +72,15 @@ export default function Hero() {
 
           <div className="mt-10 grid gap-8 md:grid-cols-12 md:items-end">
             <motion.p {...fadeIn(0.7)} className="md:col-span-5 text-lg leading-relaxed text-base-content/65">
-              {profile.title}. {profile.tagline}
+              {profile.subline}
+              <span className="mt-3 block text-sm text-base-content/45">{profile.locationLine}</span>
             </motion.p>
 
             <motion.div {...fadeIn(0.85)} className="md:col-span-6 md:col-start-7 flex flex-wrap items-center gap-3 md:justify-end">
               <Magnetic>
-                <Link href="/contact" className="btn btn-primary btn-lg gap-2 px-7 font-medium">
-                  Get in touch <ArrowRight size={17} />
-                </Link>
+                <a href={profile.bookingHref} className="btn btn-primary btn-lg gap-2 px-7 font-medium">
+                  Book a 30 min call <ArrowRight size={17} />
+                </a>
               </Magnetic>
               <Magnetic>
                 <DownloadResumeLink source="hero" />
@@ -80,7 +89,7 @@ export default function Hero() {
                 href="/ask-sam"
                 className="ml-1 text-sm text-base-content/50 underline decoration-base-content/20 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
               >
-                or ask the AI about me
+                Ask my AI about me
               </Link>
             </motion.div>
           </div>
@@ -93,7 +102,7 @@ export default function Hero() {
             </span>
             Scroll
           </span>
-          <span>5+ years in production</span>
+          <span>{yearsClaims.software}</span>
         </motion.div>
       </motion.div>
     </section>

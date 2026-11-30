@@ -129,8 +129,10 @@ function ContactCTA({ messages }: { messages: Message[] }) {
 }
 
 const starters = [
-  "What's Sam's experience with production RAG?",
-  "Tell me about the TripAdvisor achievement",
+  "What does Sam do for a business?",
+  "How many years of experience does Samuel have?",
+  "Tell me about the Boostr agent platform",
+  "Tell me about the Tripadvisor results",
   "What technologies does Sam know best?",
   "What kind of roles is Sam looking for?",
   "What are Sam's hobbies?",
@@ -173,7 +175,7 @@ export default function AskSamPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Hey! I'm Sam's AI assistant. I know his full background — skills, experience, projects, and what he's looking for next. Ask me anything.",
+      content: "Hey! I'm Sam's AI assistant. I know his background: the AI platforms he has built, where he has worked and what he is looking for next. Ask me anything.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -309,7 +311,7 @@ export default function AskSamPage() {
 
         </div>
 
-        {/* CTA — shown after 5 questions or when AI is uncertain */}
+        {/* CTA: shown after 5 questions or when AI is uncertain */}
         {showCTA && !loading && <ContactCTA messages={messages} />}
 
         {/* Starter chips */}
@@ -379,7 +381,7 @@ export default function AskSamPage() {
           </div>
         )}
 
-        {/* Question counter — subtle hint */}
+        {/* Question counter: subtle hint */}
         {userCount > 0 && userCount < CTA_QUESTION_THRESHOLD && (
           <p className="text-center text-[10px] text-base-content/20 pb-2">
             {CTA_QUESTION_THRESHOLD - userCount} question{CTA_QUESTION_THRESHOLD - userCount !== 1 ? "s" : ""} until a direct contact option appears

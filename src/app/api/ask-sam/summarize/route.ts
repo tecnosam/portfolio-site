@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
 
   const model = getModel("gemini-2.5-flash");
 
-  const prompt = `A visitor was chatting with an AI assistant about Samuel Abolo, a Senior Software Engineer. Based on the visitor's questions below, write a short, natural 2–3 sentence summary of what they were interested in, written as if the visitor is introducing themselves and their interest to Samuel. Do not mention the AI assistant. Keep it warm and direct.
+  const prompt = `A visitor was chatting with an AI assistant about Samuel Abolo, an AI Platform Engineer. Based on the visitor's questions below, write a short, natural 2 to 3 sentence summary of what they were interested in, written as if the visitor is introducing themselves and their interest to Samuel. Do not mention the AI assistant. Keep it warm and direct.
 
 Visitor's questions:
 ${transcript}

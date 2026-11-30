@@ -1,17 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { track } from "@vercel/analytics/react";
 import { FileText, ExternalLink } from "lucide-react";
+import { profile } from "@/lib/data";
 
 type Props = {
-  source: "hero" | "experience" | "refer_me";
+  source: string;
   variant?: "outline" | "primary" | "link";
   children?: React.ReactNode;
 };
 
-// Redirects to the Refer Me page instead of downloading a static PDF.
-// The full generated resume lives there.
+// A direct link to the resume PDF in /public, generated from src/lib/data.ts by `npm run resume`.
 export default function DownloadResumeLink({ source, variant = "outline", children }: Props) {
   const cls =
     variant === "primary"
@@ -21,13 +20,14 @@ export default function DownloadResumeLink({ source, variant = "outline", childr
       : "btn btn-outline gap-2";
 
   return (
-    <Link
-      href="/refer-me?from=resume"
-      onClick={() => track("resume_link_clicked", { source })}
+    <a
+      href={profile.resumeUrl}
+      download="Samuel_Abolo_Resume.pdf"
+      onClick={() => track("resume_downloaded", { source })}
       className={cls}
     >
       {variant === "link" ? <ExternalLink size={14} /> : <FileText size={16} />}
-      {children ?? "Resume"}
-    </Link>
+      {children ?? "Download resume (PDF)"}
+    </a>
   );
 }

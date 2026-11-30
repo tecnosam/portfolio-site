@@ -227,7 +227,7 @@ export default function Navbar() {
                       <span className="flex-1">
                         <span className="flex items-center gap-3">
                           <span className="font-display text-2xl transition-colors group-hover:text-primary">{tool.title}</span>
-                          {tool.tag && <span className="eyebrow text-[0.6rem] text-primary/80">{tool.tag}</span>}
+                          <span className="eyebrow text-[0.6rem] text-primary/80">{tool.audience}</span>
                         </span>
                         <span className="mt-1 block text-sm leading-relaxed text-base-content/50">{tool.desc}</span>
                       </span>

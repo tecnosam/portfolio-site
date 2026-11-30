@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { appendRow } from "@/lib/sheets";
 
 export async function POST(req: NextRequest) {
   const { name, email, subject, message } = await req.json();
@@ -9,15 +9,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.from("contact_messages").insert({
-      name,
-      email,
-      subject,
-      message,
-    });
-
-    if (error) throw error;
+    await appendRow("contact_messages", { name, email, subject: subject ?? "", message });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Contact form error:", error);

@@ -20,6 +20,7 @@ type Analysis = {
     education: { institution: string; degree: string; period: string; note?: string }[];
   };
   verdict: string;
+  nextStep?: string;
 };
 
 function ScoreRing({ score }: { score: number }) {
@@ -123,8 +124,8 @@ export default function JDAnalyzerPage() {
       const CW = PW - ML - MR;
       let y = MT;
 
-      // Near-black palette — no purple anywhere
-      const INK:   [number,number,number] = [26,  26,  26];   // #1a1a1a — name, headings, company
+      // Near-black palette, no purple anywhere
+      const INK:   [number,number,number] = [26,  26,  26];   // #1a1a1a: name, headings, company
       const BODY:  [number,number,number] = [45,  45,  45];   // body text
       const MID:   [number,number,number] = [90,  90,  90];   // role titles, contact
       const LIGHT: [number,number,number] = [140, 140, 140];  // dates
@@ -164,12 +165,12 @@ export default function JDAnalyzerPage() {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       doc.setTextColor(...MID);
-      doc.text("Senior Software Engineer  |  Backend Systems  |  LLM Infrastructure", ML, y);
+      doc.text("AI Platform Engineer  |  Agentic AI Platforms  |  ML Infrastructure", ML, y);
       y += 4.5;
 
       doc.setFontSize(9);
       doc.setTextColor(...MID);
-      const contactLine = [profile.email, profile.phone, "linkedin.com/in/samuel-abolo-24431a176", "github.com/tecnosam"].join("  |  ");
+      const contactLine = [profile.email, "linkedin.com/in/samuel-abolo-24431a176", "github.com/tecnosam"].join("  |  ");
       const cLines = doc.splitTextToSize(contactLine, CW) as string[];
       doc.text(cLines, ML, y);
       y += cLines.length * 4 + 1;
@@ -353,14 +354,29 @@ export default function JDAnalyzerPage() {
             </div>
           </div>
 
-          {/* Reach Out CTA — only for near-perfect fits */}
+          {/* Booking CTA: every visitor here is hiring */}
+          <div className="card bg-base-100 border border-primary/40 shadow-sm">
+            <div className="card-body p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="flex-1">
+                <p className="font-bold text-lg mb-1">Hiring for this role?</p>
+                <p className="text-base-content/65 text-sm leading-relaxed">
+                  {analysis.nextStep ?? "Book a 30 minute call with Samuel to talk it through."}
+                </p>
+              </div>
+              <a href={profile.bookingHref} className="btn btn-primary gap-2 flex-shrink-0">
+                Book a 30 min call <ArrowRight size={15} />
+              </a>
+            </div>
+          </div>
+
+          {/* Reach Out CTA: only for near-perfect fits */}
           {analysis.fitScore > 90 && (
             <div className="card bg-success text-success-content shadow-sm">
               <div className="card-body p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-4">
                 <div className="flex-1">
                   <p className="font-bold text-lg mb-1">This looks like a great match.</p>
                   <p className="text-success-content/75 text-sm leading-relaxed">
-                    A {analysis.fitScore}/100 fit score is a strong signal. Samuel would love to hear about this role — reach out directly.
+                    A {analysis.fitScore}/100 fit score is a strong signal. Samuel would love to hear about this role. Reach out directly.
                   </p>
                 </div>
                 <button

@@ -4,15 +4,8 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { easeOutExpo } from "@/components/motion/Reveal";
+import type { Role } from "@/lib/data";
 
-type Role = {
-  company: string;
-  role: string;
-  period: string;
-  location: string;
-  highlights: string[];
-  current: boolean;
-};
 
 // An accordion of roles; the current one starts open.
 export default function ExperienceList({ roles }: { roles: Role[] }) {
@@ -48,7 +41,15 @@ export default function ExperienceList({ roles }: { roles: Role[] }) {
                   </span>
                 )}
               </span>
-              <span className="col-span-10 md:col-span-3 order-3 text-sm text-base-content/55">{r.role}</span>
+              <span className="col-span-10 md:col-span-3 order-3 text-sm text-base-content/55">
+                {r.role}
+                {r.contract && " (Contract)"}
+                {r.employer && (
+                  <span className="mt-1 block text-xs text-base-content/40">
+                    {r.employer} (Google Cloud Premier Partner), client: {r.client}{r.clientLocation ? `, ${r.clientLocation}` : ""}
+                  </span>
+                )}
+              </span>
               <span className="col-span-2 md:col-span-1 order-1 md:order-4 row-span-3 md:row-span-1 justify-self-end self-start md:self-auto">
                 <span className={`flex size-9 items-center justify-center rounded-full border hairline transition-all duration-500 ease-out-expo ${
                   isOpen ? "rotate-45 border-primary text-primary" : "group-hover:border-base-content/40"
@@ -68,7 +69,7 @@ export default function ExperienceList({ roles }: { roles: Role[] }) {
                   className="overflow-hidden"
                 >
                   <div className="grid grid-cols-12 gap-x-6 pb-10">
-                    <p className="col-span-12 md:col-span-3 eyebrow mb-4 md:mb-0">{r.location}</p>
+                    <p className="col-span-12 md:col-span-3 eyebrow mb-4 md:mb-0">{[r.location, r.contract ? "Contract" : null].filter(Boolean).join(" · ")}</p>
                     <ul className="col-span-12 md:col-span-8 space-y-3">
                       {r.highlights.map((h) => (
                         <li key={h} className="flex gap-4 text-base leading-relaxed text-base-content/65">

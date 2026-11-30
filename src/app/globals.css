@@ -211,3 +211,8 @@ h1, h2 {
   .grain, .animate-marquee, .animate-float, .animate-scroll-cue, .animate-pulse-ring { animation: none; }
   ::view-transition-old(.page), ::view-transition-new(.page) { animation: none; }
 }
+
+/* Contract roles on the career timeline: a hatch in the brand colour. */
+.hatch {
+  background-image: repeating-linear-gradient(-45deg, oklch(50% 0.22 293 / 0.7) 0 2px, transparent 2px 5px);
+}
