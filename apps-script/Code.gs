@@ -6,6 +6,11 @@
  * 2. Project Settings > Script properties: add SHARED_SECRET with a long random value.
  * 3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  * 4. Put the web app URL in APPS_SCRIPT_URL and the same secret in APPS_SCRIPT_SECRET (Vercel env).
+ * 5. Optional: script property NOTIFY_EMAIL sends each new submission to that address. Without it,
+ *    emails go to the account that owns the script. Set NOTIFY_EMAIL to "off" to stop them.
+ *
+ * After changing this file: Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
+ * The URL stays the same. Run testNotify once from the editor to authorize sending mail.
  *
  * The site sends JSON: { secret, action: "append" | "get", sheet, record | id }.
  * Tabs (contact_messages, jd_submissions, help_inquiries) and their header rows are created on first use;
@@ -21,7 +26,12 @@ function doPost(e) {
     if (!secret || body.secret !== secret) return json({ ok: false, error: "unauthorized" });
     if (ALLOWED_SHEETS.indexOf(body.sheet) === -1) return json({ ok: false, error: "unknown sheet" });
 
-    if (body.action === "append") return json(append(body.sheet, body.record || {}));
+    if (body.action === "append") {
+      var record = body.record || {};
+      var result = append(body.sheet, record);
+      notify(body.sheet, record);
+      return json(result);
+    }
     if (body.action === "get") return json(getById(body.sheet, String(body.id || "")));
     return json({ ok: false, error: "unknown action" });
   } catch (err) {
@@ -73,6 +83,39 @@ function append(name, record) {
   }
 }
 
+var SUBJECTS = {
+  contact_messages: "New contact message",
+  jd_submissions: "New JD analyzed",
+  help_inquiries: "New How Can I Help inquiry",
+};
+
+// Emails a readable copy of the new row. Never fails the save: the row is already written.
+function notify(name, record) {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var to = props.getProperty("NOTIFY_EMAIL") || Session.getEffectiveUser().getEmail();
+    if (!to || to === "off") return;
+
+    var who = record.name || record.company || record.email || "";
+    var subject = (SUBJECTS[name] || "New submission") + (who ? ": " + who : "") + " | samuelabolo.dev";
+    var lines = Object.keys(record).map(function (key) {
+      var v = record[key];
+      if (v === undefined || v === null || v === "") return null;
+      v = String(v);
+      if (v.length > 1500) v = v.slice(0, 1500) + "…";
+      return key + ":\n" + v;
+    }).filter(Boolean);
+    lines.push("Sheet: " + SpreadsheetApp.getActiveSpreadsheet().getUrl() + "#gid=" + sheetFor(name).getSheetId());
+
+    var options = { name: "samuelabolo.dev" };
+    // Replying to the email answers the visitor directly.
+    if (record.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(record.email))) options.replyTo = String(record.email);
+    MailApp.sendEmail(to, subject, lines.join("\n\n"), options);
+  } catch (err) {
+    console.error("notify failed: " + err);
+  }
+}
+
 function getById(name, id) {
   var sheet = sheetFor(name);
   if (sheet.getLastRow() < 2) return { ok: true, record: null };
@@ -91,4 +134,9 @@ function getById(name, id) {
 
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Run this once from the editor (select it, then Run) to authorize email and send yourself a test.
+function testNotify() {
+  notify("contact_messages", { name: "Test", email: "", message: "If you can read this, notifications work." });
 }
