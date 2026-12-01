@@ -2,12 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { getModel, generateWithRetry } from "@/lib/gemini";
 import { checksum, getCached, setCached } from "@/lib/cache";
 import { selectContext } from "@/lib/knowledge";
-import { AI_RULES } from "@/lib/profile-knowledge";
+import { AI_RULES, BOOKING_RULE } from "@/lib/profile-knowledge";
 
 function buildPrompt(jobDescription: string, profileContext: string): string {
   return `You are an expert career coach and resume analyst. Analyze how well Samuel Abolo fits the following job description.
 
 ${AI_RULES}
+${BOOKING_RULE}
 
 ${profileContext}
 

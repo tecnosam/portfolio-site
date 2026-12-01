@@ -200,6 +200,8 @@ export default function SignalField({ className }: { className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
+  // Phones have 3x screens and weaker GPUs: cap the canvas resolution there.
+  const touch = useMediaQuery("(pointer: coarse)");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -215,7 +217,7 @@ export default function SignalField({ className }: { className?: string }) {
       className={`${className ?? ""} transition-opacity duration-2400 ease-out ${ready ? "opacity-100" : "opacity-0"}`}
     >
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={touch ? [1, 1.25] : [1, 1.75]}
         camera={{ position: [0, 2.5, 9], fov: 52, near: 0.1, far: 80 }}
         gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
         frameloop={!visible ? "never" : reduce ? "demand" : "always"}

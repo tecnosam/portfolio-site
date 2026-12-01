@@ -8,6 +8,7 @@ import { ArrowRight } from "lucide-react";
 import { LineReveal, easeOutExpo } from "@/components/motion/Reveal";
 import Magnetic from "@/components/motion/Magnetic";
 import LocalTime from "@/components/ui/LocalTime";
+import useMediaQuery from "@/components/motion/useMediaQuery";
 import DownloadResumeLink from "@/components/ui/DownloadResumeLink";
 import { profile, yearsClaims } from "@/lib/data";
 
@@ -25,6 +26,8 @@ export default function Hero() {
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "28%"]);
   const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   const filter = useTransform(scrollYProgress, [0, 0.75], ["blur(0px)", "blur(10px)"]);
+  // Re-blurring the headline on every scroll frame is too heavy for phones; they get the fade only.
+  const finePointer = useMediaQuery("(pointer: fine)");
 
   return (
     <section ref={ref} className="relative -mt-16 h-svh min-h-[680px] overflow-hidden">
@@ -33,7 +36,7 @@ export default function Hero() {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-base-100 via-base-100/70 to-transparent" />
 
       <motion.div
-        style={{ y, opacity, filter }}
+        style={finePointer ? { y, opacity, filter } : { y, opacity }}
         className="relative z-10 mx-auto flex h-full max-w-7xl flex-col px-5 pb-8 pt-28 md:px-8"
       >
         <motion.div {...fadeIn(0.9)} className="flex items-start justify-between gap-6 eyebrow">

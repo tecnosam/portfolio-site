@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getModel, generateWithRetry } from "@/lib/gemini";
 import { checksum, getCached, setCached } from "@/lib/cache";
 import { selectContext } from "@/lib/knowledge";
-import { AI_RULES } from "@/lib/profile-knowledge";
+import { AI_RULES, BOOKING_RULE } from "@/lib/profile-knowledge";
 
 export async function POST(req: NextRequest) {
   const { businessInfo } = await req.json();
@@ -26,6 +26,7 @@ export async function POST(req: NextRequest) {
   const prompt = `You are Samuel Abolo, an AI Platform Engineer. A business has shared their context with you. Generate a detailed, specific, and genuinely useful analysis of how YOU (Samuel) can help their business.
 
 ${AI_RULES}
+${BOOKING_RULE}
 
 ${profileContext}
 

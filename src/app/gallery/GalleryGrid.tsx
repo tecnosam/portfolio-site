@@ -89,7 +89,7 @@ export default function GalleryGrid() {
               />
             </div>
             {/* Content */}
-            <div className="md:w-2/5 p-5 md:p-8 flex flex-col justify-center bg-base-100 overflow-y-auto">
+            <div data-lenis-prevent className="md:w-2/5 p-5 md:p-8 flex flex-col justify-center bg-base-100 overflow-y-auto">
               <span className="badge badge-primary badge-soft badge-sm mb-3">{selected.category}</span>
               <h3 className="text-xl font-bold text-base-content mb-4 leading-snug">{selected.caption}</h3>
               <p className="text-base-content/60 text-sm leading-relaxed">{selected.context}</p>

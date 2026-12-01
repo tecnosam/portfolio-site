@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getModel, generateWithRetry } from "@/lib/gemini";
 import { checksum, getCached, setCached } from "@/lib/cache";
 import { selectContext } from "@/lib/knowledge";
-import { AI_RULES } from "@/lib/profile-knowledge";
+import { AI_RULES, BOOKING_RULE } from "@/lib/profile-knowledge";
 import { skills } from "@/lib/data";
 
 async function extractTextFromFile(file: File): Promise<string> {
@@ -63,6 +63,7 @@ export async function POST(req: NextRequest) {
   const prompt = `You are helping someone refer Samuel Abolo for a specific role. Generate a customized referral kit tailored to this specific position.
 
 ${AI_RULES}
+${BOOKING_RULE}
 
 ${ragContext}
 

@@ -231,6 +231,7 @@ export default function AskSamPage() {
 
       const responseText: string = data.response || data.error || "Sorry, something went wrong.";
       const uncertain: boolean = data.uncertain ?? false;
+      const hiring: boolean = data.hiring ?? false;
       const recommendations: Recommendation[] = data.recommendations ?? [];
 
       const nextMessages: Message[] = [
@@ -239,9 +240,9 @@ export default function AskSamPage() {
       ];
       setMessages(nextMessages);
 
-      // Show CTA if uncertain OR after threshold questions
+      // Show CTA when the visitor is hiring, the AI is uncertain, or after threshold questions
       const nextUserCount = nextMessages.filter((m) => m.role === "user").length;
-      if (uncertain || nextUserCount >= CTA_QUESTION_THRESHOLD) {
+      if (hiring || uncertain || nextUserCount >= CTA_QUESTION_THRESHOLD) {
         setShowCTA(true);
       }
     } catch {
@@ -273,7 +274,7 @@ export default function AskSamPage() {
 
       <div className="card bg-base-100 border border-base-300 shadow-sm flex-1 flex flex-col min-h-0 mb-1">
         {/* Messages */}
-        <div ref={messagesRef} className="flex-1 overflow-y-auto min-h-0 p-5 space-y-5">
+        <div ref={messagesRef} data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain min-h-0 p-5 space-y-5">
           {messages.map((msg, i) => (
             <div key={i} className={`chat ${msg.role === "user" ? "chat-end" : "chat-start"}`}>
               {msg.role === "assistant" && <AssistantAvatar />}
@@ -311,7 +312,7 @@ export default function AskSamPage() {
 
         </div>
 
-        {/* CTA: shown after 5 questions or when AI is uncertain */}
+        {/* CTA: shown when the visitor is hiring, the AI is uncertain, or after 5 questions */}
         {showCTA && !loading && <ContactCTA messages={messages} />}
 
         {/* Starter chips */}

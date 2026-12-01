@@ -12,6 +12,7 @@ export type Recommendation = {
 export type AskSamAPIResponse = {
   response: string;
   uncertain: boolean;
+  hiring: boolean;
   recommendations: Recommendation[];
 };
 
@@ -59,7 +60,8 @@ Question: ${message}
 
 Respond with a JSON object in EXACTLY this format:
 {
-  "response": "<your answer: third person only, never 'I' or 'me', conversational, 2-4 sentences. If the visitor seems to be hiring, end with the booking link.>",
+  "response": "<your answer: third person only, never 'I' or 'me', conversational, 2-4 sentences.>",
+  "hiring": <true if the visitor seems to be hiring or has a role, project or opportunity for Sam (recruiter, hiring manager, founder, client)>,
   "uncertain": <true if you genuinely don't have confident specific information, or if this is better answered directly by Samuel, e.g. salary expectations, personal future plans, specific opinions he hasn't publicly shared>,
   "recommendations": [<zero, one, or two recommendation objects, only include if genuinely relevant>]
 }
@@ -76,6 +78,7 @@ Rules:
 - Be conversational and direct. No bullet-point essays.
 - If asked how many years of experience Samuel has, answer with exactly: "Shipping software since 2018" and "5+ years building ML and AI systems".
 - Never use em dashes or en dashes.
+- Never include links, URLs, email addresses or phone numbers in "response". When the visitor is hiring, say Samuel would be glad to talk and that they can reach him through the contact option below; the page shows it.
 - Never say "the provided details mention" or "based on the document"
 - Don't oversell: his real track record is strong enough
 - CRITICAL: Never state personal details (hobbies, interests, personality traits, lifestyle) that are not explicitly present in the excerpts above. If asked about something personal that isn't in the context, set uncertain: true and say so honestly rather than guessing or inferring.`;
@@ -83,6 +86,13 @@ Rules:
   try {
     const raw = await generateWithRetry(model, systemPrompt, { json: true });
     const parsed: AskSamAPIResponse = JSON.parse(raw);
+    // Safety net: the contact card replaces links, so drop any the model still writes.
+    parsed.response = (parsed.response ?? "")
+      .replace(/\[([^\]]+)\]\((?:mailto:|https?:)[^)]*\)/g, "$1")
+      .replace(/:?\s*(?:mailto:|https?:\/\/)\S+/g, "")
+      .replace(/\s+([.,])/g, "$1")
+      .trim();
+    parsed.hiring = Boolean(parsed.hiring);
     return NextResponse.json(parsed);
   } catch (error) {
     const isRateLimit =
