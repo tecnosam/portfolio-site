@@ -5,9 +5,8 @@
 
 export const siteUrl = "https://samuelabolo.dev";
 
-// Set NEXT_PUBLIC_BOOKING_URL to a Google Calendar appointment page or a Cal.com link.
-// Until it is set, the booking CTA opens a pre-filled email instead of a broken link.
-const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL || "";
+// Calendly 30 minute call. NEXT_PUBLIC_BOOKING_URL overrides it.
+const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL || "https://calendly.com/samuelabolo/30min";
 
 export const profile = {
   name: "Samuel Abolo",

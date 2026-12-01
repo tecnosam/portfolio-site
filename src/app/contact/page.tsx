@@ -222,7 +222,7 @@ export default function ContactPage() {
             <span>{profile.locationLine}</span>
           </div>
 
-          <a href={profile.bookingHref} className="btn btn-primary w-full mt-2">Book a 30 min call</a>
+          <a href={profile.bookingHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full mt-2">Book a 30 min call</a>
           <p className="text-xs text-base-content/70">{profile.responseTime}</p>
 
           <div className="card bg-primary/5 border border-primary/15 mt-2">

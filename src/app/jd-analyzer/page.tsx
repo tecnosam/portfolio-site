@@ -363,7 +363,7 @@ export default function JDAnalyzerPage() {
                   {analysis.nextStep ?? "Book a 30 minute call with Samuel to talk it through."}
                 </p>
               </div>
-              <a href={profile.bookingHref} className="btn btn-primary gap-2 flex-shrink-0">
+              <a href={profile.bookingHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary gap-2 flex-shrink-0">
                 Book a 30 min call <ArrowRight size={15} />
               </a>
             </div>

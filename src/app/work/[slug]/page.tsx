@@ -92,7 +92,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           <p className="mt-2 text-base-content/55">{profile.availability}. {profile.responseTime}</p>
         </div>
         <div className="md:col-span-4 flex flex-wrap gap-3 md:justify-end">
-          <a href={profile.bookingHref} className="btn btn-primary">Book a 30 min call</a>
+          <a href={profile.bookingHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Book a 30 min call</a>
           {other && (
             <Link href={`/work/${other.slug}`} className="btn btn-ghost">Next: {other.shortTitle}</Link>
           )}

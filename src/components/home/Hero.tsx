@@ -81,7 +81,7 @@ export default function Hero() {
 
             <motion.div {...fadeIn(0.85)} className="md:col-span-6 md:col-start-7 flex flex-wrap items-center gap-3 md:justify-end">
               <Magnetic>
-                <a href={profile.bookingHref} className="btn btn-primary btn-lg gap-2 px-7 font-medium">
+                <a href={profile.bookingHref} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg gap-2 px-7 font-medium">
                   Book a 30 min call <ArrowRight size={17} />
                 </a>
               </Magnetic>

@@ -157,7 +157,7 @@ export default function HomePage() {
                 <h3 className="mt-10 font-display text-3xl md:text-4xl font-light tracking-tight">{s.title}</h3>
                 <p className="mt-4 max-w-md text-base leading-relaxed text-base-content/65">{s.plain}</p>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-base-content/45">{s.proof}</p>
-                <a href={profile.bookingHref} className="group mt-8 flex items-center gap-2 self-start text-sm text-primary">
+                <a href={profile.bookingHref} target="_blank" rel="noopener noreferrer" className="group mt-8 flex items-center gap-2 self-start text-sm text-primary">
                   Talk about this <ArrowRight size={15} className="transition-transform duration-500 group-hover:translate-x-1" />
                 </a>
               </article>
@@ -368,7 +368,7 @@ export default function HomePage() {
           <Reveal delay={0.3} className="mt-14 flex flex-col items-center gap-8">
             <Magnetic strength={0.45}>
               <a
-                href={profile.bookingHref}
+                href={profile.bookingHref} target="_blank" rel="noopener noreferrer"
                 data-cursor="Hello"
                 className="flex size-40 md:size-44 flex-col items-center justify-center rounded-full bg-primary text-primary-content text-lg font-medium leading-tight transition-transform duration-700 ease-out-expo hover:scale-105"
               >
